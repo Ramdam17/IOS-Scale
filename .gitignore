@@ -60,6 +60,12 @@ iOSInjectionProject/
 .LSOverride
 ._*
 
+# Working documents (kept local, not published)
+CLAUDE.md
+docs/superpowers/
+docs/REPRISE.md
+.github/copilot-instructions.md
+
 # Project specific exclusions
 .copilot/
 Documentation/

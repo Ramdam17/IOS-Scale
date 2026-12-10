@@ -7,8 +7,8 @@ Guide for anyone (human or AI) modifying this repository.
 An iOS/iPadOS research instrument measuring intersubjective experience with 9
 circle-based modalities (8 continuous, 1 categorical). Two visual universes (Classic: sober
 research instrument; Rainbow: playful) over one shared measurement engine.
-Currently mid-rebuild (v2): see
-`docs/superpowers/specs/2026-07-28-ios-scale-v2-rebuild-design.md`.
+Currently mid-rebuild (v2). The rebuild specification is a working document
+kept outside this repository; ask the maintainer for it.
 
 ## Read before touching anything
 
@@ -16,7 +16,7 @@ Currently mid-rebuild (v2): see
 |---|---|
 | Anything user-visible, labels, feedback, animations | `docs/DESIGN-STANCES.md` (**normative, prevails over everything**) |
 | Measurement encoding, models, export | `docs/DATA_DICTIONARY.md` + stances 2, 3, 5 |
-| Architecture, phases, scope | `docs/superpowers/specs/2026-07-28-ios-scale-v2-rebuild-design.md` |
+| Architecture, phases, scope | The rebuild specification (working document, not in this repository) |
 
 Conflict hierarchy: `DESIGN-STANCES.md` > `DATA_DICTIONARY.md` > spec > README.
 If you detect a conflict, report it — do not arbitrate silently.

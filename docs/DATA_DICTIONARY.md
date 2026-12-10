@@ -114,7 +114,7 @@ tracked; the recorded values are the final ones.
 | `language` | Interface language as a BCP 47 tag (`en`, `fr`). |
 | `start_response` | The configuration displayed at the start of the trial, with the same type as `response`. |
 | `reset_behavior` | How the start was actually set: `default_start`, `keep_position`, or `random_start` (rules below). |
-| `duration_ms` | Time from the moment the trial's start configuration is displayed to the save, in milliseconds, on a monotonic clock. |
+| `duration_ms` | Time from the moment the trial's start configuration is first displayed to the save, in milliseconds, on a monotonic clock. A reset to the start configuration does not restart it, so the value covers the whole trial. |
 | `device_model` | Hardware model identifier. |
 | `orientation` | `portrait` or `landscape`, from the window's aspect ratio (width > height means landscape). |
 | `window_width_pt`, `window_height_pt` | Size of the app window (the scene), in points, not of the stimulus area. |

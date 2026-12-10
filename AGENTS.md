@@ -5,8 +5,10 @@ Guide for anyone (human or AI) modifying this repository.
 ## What this is
 
 An iOS/iPadOS research instrument measuring intersubjective experience with 9
-circle-based modalities (8 continuous, 1 categorical). Two visual universes (Classic: sober
-research instrument; Rainbow: playful) over one shared measurement engine.
+circle-based modalities (8 continuous, 1 categorical). One visual style ships
+for now, Classic, a sober research instrument. Styles are a separate layer over
+one shared measurement engine, so further styles can be added later without
+touching the engine.
 Currently mid-rebuild (v2). The rebuild specification is a working document
 kept outside this repository; ask the maintainer for it.
 

@@ -108,6 +108,12 @@ Out-of-domain values are errors, never clamped (stance 2). With equal circles
 whose domain is [0, 4], and position 0.6 for `advanced_ios` with both radii
 at 1.
 
+Each modality also ships its documentation in English and French: its name,
+what it measures, how it is manipulated, a suggested instruction, and a
+geometric description of each end of its domain (of each state, for
+`set_membership`). The app displays these texts as written, so they are part
+of the instrument and are versioned under `instrument_version`.
+
 ## Context fields
 
 Context values are those in effect at the moment of the save, except

@@ -19,8 +19,8 @@ let package = Package(
     ],
     targets: [
         // Canonical geometry, modality configurations, payloads, context,
-        // versions. Foundation only.
-        .target(name: "ScaleInstrument"),
+        // versions, and the EN/FR modality documentation. Foundation only.
+        .target(name: "ScaleInstrument", resources: [.process("Resources")]),
         // SwiftData models, container factory (sync switch), clear-all-data.
         .target(name: "ScaleStore", dependencies: ["ScaleInstrument"]),
         // Measurement session state machine, feedback options, value-free

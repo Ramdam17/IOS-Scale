@@ -1,0 +1,958 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "modality.advanced_ios.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the distance between the circles and the size of each one so that they best represent your relationship with the other person."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglez la distance entre les cercles et la taille de chacun pour qu'ils représentent le mieux votre relation avec l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.advanced_ios.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you represent your relationship with another person through the distance between two circles and the size of each one."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La façon dont vous représentez votre relation avec une autre personne par la distance entre deux cercles et la taille de chacun."
+          }
+        }
+      }
+    },
+    "modality.advanced_ios.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Self on the left, Other on the right. Drag the circles or use the slider to change the distance between them, and set the size of each circle separately, from 0.2 to 2 times the default size. The other person's circle is drawn on top."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Soi à gauche, l'Autre à droite. Faites glisser les cercles ou utilisez le curseur pour changer la distance entre eux, et réglez séparément la taille de chaque cercle, de 0,2 à 2 fois la taille par défaut. Le cercle de l'autre personne est dessiné par-dessus."
+          }
+        }
+      }
+    },
+    "modality.advanced_ios.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are fully separated, whatever their sizes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont complètement séparés, quelles que soient leurs tailles."
+          }
+        }
+      }
+    },
+    "modality.advanced_ios.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are concentric, whatever their sizes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont concentriques, quelles que soient leurs tailles."
+          }
+        }
+      }
+    },
+    "modality.advanced_ios.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Advanced IOS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IOS avancé"
+          }
+        }
+      }
+    },
+    "modality.attribution.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place the circles to represent how alike or different you perceive yourself and the other person to be."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez les cercles pour représenter dans quelle mesure vous percevez l'autre personne comme semblable à vous ou différente de vous."
+          }
+        }
+      }
+    },
+    "modality.attribution.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How alike or different you perceive yourself and another person to be, represented by two equal circles placed anywhere from fully separated to concentric."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans quelle mesure vous percevez une autre personne comme semblable à vous ou différente de vous, représenté par deux cercles égaux placés n'importe où entre complètement séparés et concentriques."
+          }
+        }
+      }
+    },
+    "modality.attribution.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two circles of the same size, Self on the left and Other on the right, move symmetrically about the center. Drag either circle or use the slider to change the distance between them. The other person's circle is drawn on top."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux cercles de même taille, le Soi à gauche et l'Autre à droite, se déplacent symétriquement autour du centre. Faites glisser l'un des cercles ou utilisez le curseur pour changer la distance entre eux. Le cercle de l'autre personne est dessiné par-dessus."
+          }
+        }
+      }
+    },
+    "modality.attribution.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are fully separated."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont complètement séparés."
+          }
+        }
+      }
+    },
+    "modality.attribution.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are concentric."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont concentriques."
+          }
+        }
+      }
+    },
+    "modality.attribution.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attribution"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attribution"
+          }
+        }
+      }
+    },
+    "modality.basic_ios.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place the circles in the configuration that best represents your relationship with the other person."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez les cercles dans la configuration qui représente le mieux votre relation avec l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.basic_ios.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you represent your relationship with another person, as two equal circles placed anywhere from fully separated to concentric. Adapted from the Inclusion of Other in the Self scale (Aron, Aron & Smollan, 1992), with a continuous distance in place of the original seven pictures."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La façon dont vous représentez votre relation avec une autre personne, sous la forme de deux cercles égaux placés n'importe où entre complètement séparés et concentriques. Adapté de l'échelle d'inclusion de l'autre dans le soi (Aron, Aron et Smollan, 1992), avec une distance continue à la place des sept dessins d'origine."
+          }
+        }
+      }
+    },
+    "modality.basic_ios.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two circles of the same size, Self on the left and Other on the right, move symmetrically about the center. Drag either circle or use the slider to change the distance between them. The other person's circle is drawn on top."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux cercles de même taille, le Soi à gauche et l'Autre à droite, se déplacent symétriquement autour du centre. Faites glisser l'un des cercles ou utilisez le curseur pour changer la distance entre eux. Le cercle de l'autre personne est dessiné par-dessus."
+          }
+        }
+      }
+    },
+    "modality.basic_ios.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are fully separated."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont complètement séparés."
+          }
+        }
+      }
+    },
+    "modality.basic_ios.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are concentric."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont concentriques."
+          }
+        }
+      }
+    },
+    "modality.basic_ios.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basic IOS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IOS de base"
+          }
+        }
+      }
+    },
+    "modality.identification.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the other person's circle to represent to what extent you identify yourself with them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacez le cercle de l'autre personne pour représenter dans quelle mesure vous vous identifiez à cette personne."
+          }
+        }
+      }
+    },
+    "modality.identification.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To what extent you identify yourself with another person. The other person's circle moves toward yours or away from it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans quelle mesure vous vous identifiez à une autre personne. Le cercle de l'autre personne se déplace vers le vôtre ou s'en écarte."
+          }
+        }
+      }
+    },
+    "modality.identification.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your circle (Self) stays still on the left. Drag the other person's circle (Other) or use the slider to move it, from fully separated to concentric with yours. The other person's circle is drawn on top."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre cercle (le Soi) reste immobile à gauche. Faites glisser le cercle de l'autre personne (l'Autre) ou utilisez le curseur pour le déplacer, de complètement séparé jusqu'à concentrique au vôtre. Le cercle de l'autre personne est dessiné par-dessus."
+          }
+        }
+      }
+    },
+    "modality.identification.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person's circle is fully separated from yours."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cercle de l'autre personne est complètement séparé du vôtre."
+          }
+        }
+      }
+    },
+    "modality.identification.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person's circle lies exactly over yours."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cercle de l'autre personne recouvre exactement le vôtre."
+          }
+        }
+      }
+    },
+    "modality.identification.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identification"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identification"
+          }
+        }
+      }
+    },
+    "modality.observation.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move your circle to represent where you stand in relation to the interaction with the other person."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacez votre cercle pour représenter la place que vous occupez par rapport à l'interaction avec l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.observation.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where you stand in relation to an interaction, from outside it, looking on, to inside it, taking part, or anywhere in between."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La place que vous occupez par rapport à une interaction, de l'extérieur, en observant, jusqu'à l'intérieur, en y prenant part, ou n'importe où entre les deux."
+          }
+        }
+      }
+    },
+    "modality.observation.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A frame stands for the scene of the interaction, with the other person's circle (Other) inside it on the right. Drag your circle (Self) or use the slider to move it vertically, from fully below the frame to inside it, level with the other person's circle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cadre représente la scène de l'interaction, avec le cercle de l'autre personne (l'Autre) à l'intérieur, à droite. Faites glisser votre cercle (le Soi) ou utilisez le curseur pour le déplacer verticalement, de complètement sous le cadre jusqu'à l'intérieur, à la hauteur du cercle de l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.observation.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your circle is fully below the frame that holds the other person's circle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre cercle est entièrement sous le cadre qui contient celui de l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.observation.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your circle is inside the frame, level with the other person's circle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre cercle est dans le cadre, à la hauteur de celui de l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.observation.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observation"
+          }
+        }
+      }
+    },
+    "modality.overlap.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the overlap of the circles to represent how much, or how little, you and the other person have in common."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglez le chevauchement des cercles pour représenter ce que vous avez, ou non, en commun avec l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.overlap.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you and another person have in common, represented as the overlap of two equal circles, from touching to concentric."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que vous avez en commun avec une autre personne, représenté par le chevauchement de deux cercles égaux, du contact jusqu'à des cercles concentriques."
+          }
+        }
+      }
+    },
+    "modality.overlap.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two circles of the same size, Self on the left and Other on the right, move symmetrically about the center and always touch at least at one point. Drag either circle or use the slider to change how much they overlap. The other person's circle is drawn on top."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux cercles de même taille, le Soi à gauche et l'Autre à droite, se déplacent symétriquement autour du centre et se touchent toujours au moins en un point. Faites glisser l'un des cercles ou utilisez le curseur pour changer leur chevauchement. Le cercle de l'autre personne est dessiné par-dessus."
+          }
+        }
+      }
+    },
+    "modality.overlap.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles touch at a single point."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles se touchent en un seul point."
+          }
+        }
+      }
+    },
+    "modality.overlap.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are concentric."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont concentriques."
+          }
+        }
+      }
+    },
+    "modality.overlap.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlap"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chevauchement"
+          }
+        }
+      }
+    },
+    "modality.projection.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move your circle to represent to what extent you project yourself onto the other person."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déplacez votre cercle pour représenter dans quelle mesure vous vous projetez sur l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.projection.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To what extent you project yourself onto another person. Your circle moves toward the other person's circle or away from it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans quelle mesure vous vous projetez sur une autre personne. Votre cercle se déplace vers celui de l'autre personne ou s'en écarte."
+          }
+        }
+      }
+    },
+    "modality.projection.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other person's circle (Other) stays still on the right. Drag your circle (Self) or use the slider to move it, from fully separated to concentric with theirs. Your circle is drawn on top."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cercle de l'autre personne (l'Autre) reste immobile à droite. Faites glisser votre cercle (le Soi) ou utilisez le curseur pour le déplacer, de complètement séparé jusqu'à concentrique au sien. Votre cercle est dessiné par-dessus."
+          }
+        }
+      }
+    },
+    "modality.projection.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your circle is fully separated from the other person's."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre cercle est complètement séparé de celui de l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.projection.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your circle lies exactly over the other person's."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre cercle recouvre exactement celui de l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.projection.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projection"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projection"
+          }
+        }
+      }
+    },
+    "modality.proximity.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set the distance between the circles to represent the distance you experience between yourself and the other person."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglez la distance entre les cercles pour représenter la distance que vous ressentez entre vous et l'autre personne."
+          }
+        }
+      }
+    },
+    "modality.proximity.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The distance you experience between yourself and another person, represented by two circles that never overlap, from maximal separation to contact."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La distance que vous ressentez entre vous et une autre personne, représentée par deux cercles qui ne se chevauchent jamais, de l'écart maximal jusqu'au contact."
+          }
+        }
+      }
+    },
+    "modality.proximity.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Self on the left and Other on the right, on one horizontal line. Drag either circle or use the slider to change the distance between them. The circles can touch but never overlap."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Soi à gauche et l'Autre à droite, sur une même ligne horizontale. Faites glisser l'un des cercles ou utilisez le curseur pour changer la distance entre eux. Les cercles peuvent se toucher mais jamais se chevaucher."
+          }
+        }
+      }
+    },
+    "modality.proximity.pole.0" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles are as far apart as they can be."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles sont aussi éloignés que possible."
+          }
+        }
+      }
+    },
+    "modality.proximity.pole.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The circles touch, without overlapping."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cercles se touchent, sans se chevaucher."
+          }
+        }
+      }
+    },
+    "modality.proximity.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proximity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proximité"
+          }
+        }
+      }
+    },
+    "modality.set_membership.instruction" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place each circle inside or outside the set to represent whether you and the other person feel you belong to it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez chaque cercle dans l'ensemble ou en dehors pour représenter si vous et l'autre personne vous sentez en faire partie."
+          }
+        }
+      }
+    },
+    "modality.set_membership.measures" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whether you and another person feel part of the same set, represented by placing each circle inside or outside a rectangle."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous et une autre personne vous sentez faire partie d'un même ensemble, représenté en plaçant chaque cercle à l'intérieur ou à l'extérieur d'un rectangle."
+          }
+        }
+      }
+    },
+    "modality.set_membership.method" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rectangle stands for the set, with Self on the left and Other on the right. Drag each circle into or out of the rectangle. The circles settle into fixed places, so the answer is one of four states."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rectangle représente l'ensemble, avec le Soi à gauche et l'Autre à droite. Faites glisser chaque cercle dans le rectangle ou hors de celui-ci. Les cercles se placent à des emplacements fixes, si bien que la réponse est l'un de quatre états."
+          }
+        }
+      }
+    },
+    "modality.set_membership.state.both" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both circles are inside the set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux cercles sont dans l'ensemble."
+          }
+        }
+      }
+    },
+    "modality.set_membership.state.neither" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both circles are outside the set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les deux cercles sont hors de l'ensemble."
+          }
+        }
+      }
+    },
+    "modality.set_membership.state.other_only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the other person's circle is inside the set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le cercle de l'autre personne est dans l'ensemble."
+          }
+        }
+      }
+    },
+    "modality.set_membership.state.self_only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only your circle is inside the set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul votre cercle est dans l'ensemble."
+          }
+        }
+      }
+    },
+    "modality.set_membership.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Membership"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appartenance"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -26,14 +26,16 @@ If you detect a conflict, report it — do not arbitrate silently.
 ## Commands
 
 ```bash
-# Build (scheme name contains a space — keep the quotes)
-xcodebuild -project "IoS Scale.xcodeproj" -scheme "IoS Scale" \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build
+# Core tests: geometry, modality configs, data model, engine, export, style.
+# The core is a local Swift package; its tests run on the Mac, no simulator.
+swift test --package-path IOSScaleCore
 
-# Tests (test target lands in phase 2 of the rebuild; command is stable)
+# App build (scheme name contains a space — keep the quotes)
 xcodebuild -project "IoS Scale.xcodeproj" -scheme "IoS Scale" \
-  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
 ```
+
+Any available simulator works; list them with `xcrun simctl list devices available`.
 
 ## Hard invariants
 

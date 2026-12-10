@@ -69,3 +69,6 @@ docs/REPRISE.md
 # Project specific exclusions
 .copilot/
 Documentation/
+
+# Machine-local signing identity
+Config/Signing.xcconfig

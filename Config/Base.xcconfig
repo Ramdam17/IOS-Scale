@@ -1,0 +1,7 @@
+// Shared build settings for the IoS Scale app.
+//
+// The signing team is machine-local and stays out of the repository: create
+// Config/Signing.xcconfig (gitignored) containing, for example,
+//   DEVELOPMENT_TEAM = <your team id>
+// Without it, the project still builds for the simulator.
+#include? "Signing.xcconfig"

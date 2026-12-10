@@ -87,8 +87,6 @@ This application is based on established research in intersubjective measurement
 
 • Ollagnier-Beldame, M., & Coupé, C. (2019). Meeting You for the First Time: Descriptive Categories of an Intersubjective Experience. Constructivist Foundations.
 
-• Coupé, C., & Ollagnier-Beldame, M. (2022). Diversity in Intersubjective Representations. Frontiers in Psychology.
-
 IDEAL FOR
 
 • Researchers in psychology and cognitive science
@@ -171,8 +169,6 @@ Cette application s'appuie sur des recherches établies en mesure intersubjectiv
 • Aron, A., Aron, E. N., & Smollan, D. (1992). Inclusion of Other in the Self Scale and the Structure of Interpersonal Closeness. Journal of Personality and Social Psychology.
 
 • Ollagnier-Beldame, M., & Coupé, C. (2019). Meeting You for the First Time: Descriptive Categories of an Intersubjective Experience. Constructivist Foundations.
-
-• Coupé, C., & Ollagnier-Beldame, M. (2022). Diversity in Intersubjective Representations. Frontiers in Psychology.
 
 IDÉAL POUR
 

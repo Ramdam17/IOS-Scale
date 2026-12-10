@@ -2,6 +2,8 @@
 
 IOS Scale is an iOS/iPadOS application for measuring intersubjective experiences using visual circle-based scales. The application implements and extends the Inclusion of Other in the Self (IOS) Scale, a validated psychological measure of interpersonal closeness.
 
+> **Status.** The code in this repository is version 1 of the app. A rebuild is in progress, and this README describes the measurement model the rebuild targets, as specified in [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) (still a draft). The version 1 code does not yet implement that model: it stores a single value clamped to the 0 to 1 range for every modality, Set Membership included.
+
 ## Overview
 
 The application provides 9 measurement modalities:
@@ -16,7 +18,7 @@ The application provides 9 measurement modalities:
 - Attribution: Attribute assignment between entities
 - Observation: Observer perspective measurement
 
-All measurements use a normalized 0.0 to 1.0 scale for consistency and export compatibility.
+Each continuous modality records a `position`, a coordinate between 0 and 1 on that modality's own continuum. It is a coordinate, not a score, and positions are not comparable across modalities. Two modalities record more than a position: Advanced IOS also records the two circle radii (0.2 to 2.0 times the base radius), and Set Membership is categorical, with four states and no position. The full definition of what is recorded and exported is in [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
 
 ## Requirements
 
@@ -53,9 +55,7 @@ This application is based on established research in intersubjective measurement
 
 Aron, A., Aron, E. N., and Smollan, D. (1992). Inclusion of Other in the Self Scale and the Structure of Interpersonal Closeness. Journal of Personality and Social Psychology, 63(4), 596-612.
 
-Ollagnier-Beldame, M., and Coupe, C. (2019). Meeting You for the First Time: Descriptive Categories of an Intersubjective Experience. Constructivist Foundations, 14(2), 167-180.
-
-Coupe, C., and Ollagnier-Beldame, M. (2022). Diversity in Intersubjective Representations. Frontiers in Psychology, 13, 810157.
+Ollagnier-Beldame, M., and Coupé, C. (2019). Meeting You for the First Time: Descriptive Categories of an Intersubjective Experience. Constructivist Foundations, 14(2), 167-180.
 
 ## Architecture
 

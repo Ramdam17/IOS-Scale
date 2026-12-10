@@ -160,7 +160,15 @@ records the rule that actually applied.
 
 - **JSON**: full fidelity, with nested `response`, `start_response` and
   `context`, the versions, and session metadata (participant code, device
-  name and custom id, notes, timestamps).
+  name and custom id, notes, timestamps). The document holds the exporting
+  build's `schema_version` and `instrument_version`, then `sessions`, in
+  export order. Each session holds `session_id`, `created_at`,
+  `participant_code`, `device_name`, `device_custom_id`, `notes` and
+  `measurements`. Each measurement holds `measurement_id`, `timestamp`,
+  `modality`, `position`, `response` (the payload) and `context` (every
+  context field, `start_response` included, as a payload). Absent values are
+  written as `null`, so every object of a kind has the same keys. Numbers
+  keep full precision.
 - **CSV/TSV**: tidy long format (one row per measurement), with the fixed
   column superset below (columns empty when not applicable). Rows are ordered
   by session `created_at`, then measurement `timestamp`. Escaping follows
@@ -168,9 +176,14 @@ records the rule that actually applied.
   a field containing a tab, a quote or a line break is quoted. Numbers are
   written at full precision, as the shortest decimal that reads back to the
   same double, with no rounding and always a dot as the decimal point.
-  Booleans are `true` or `false`. Timestamps are ISO 8601 in UTC with
-  milliseconds.
-- Filename: `ios-scale_{participant|all}_{yyyy-MM-dd_HHmmss}.{ext}`.
+  Booleans are `true` or `false`. Records end with CRLF, as RFC 4180
+  specifies, and the file is UTF-8 without a byte-order mark.
+- Timestamps, in every format, are ISO 8601 in UTC with milliseconds
+  (`2027-01-15T08:30:05.250Z`); sub-millisecond precision is not kept.
+- Filename: `ios-scale_{participant|all}_{yyyy-MM-dd_HHmmss}.{ext}`, with the
+  date in the device's time zone. In the participant code, any character
+  other than a letter, a digit, `-` or `_` becomes `-`; an empty code gives
+  `all`.
 
 Trash policy is format-independent: **all export formats (JSON included)
 exclude trashed sessions.**

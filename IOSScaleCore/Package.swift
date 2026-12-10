@@ -26,15 +26,16 @@ let package = Package(
         // Measurement session state machine, feedback options, value-free
         // celebration events.
         .target(name: "ScaleEngine", dependencies: ["ScaleInstrument", "ScaleStore"]),
-        // CSV/TSV/JSON writers over Sendable snapshots.
-        .target(name: "ScaleExport", dependencies: ["ScaleInstrument"]),
+        // CSV/TSV/JSON writers over Sendable snapshots, and the builder that
+        // takes those snapshots from the store models.
+        .target(name: "ScaleExport", dependencies: ["ScaleInstrument", "ScaleStore"]),
         // Style abstraction and its Classic implementation (SwiftUI).
         .target(name: "ScaleStyle", dependencies: ["ScaleInstrument"]),
 
         .testTarget(name: "ScaleInstrumentTests", dependencies: ["ScaleInstrument"]),
         .testTarget(name: "ScaleStoreTests", dependencies: ["ScaleStore"]),
         .testTarget(name: "ScaleEngineTests", dependencies: ["ScaleEngine"]),
-        .testTarget(name: "ScaleExportTests", dependencies: ["ScaleExport"]),
+        .testTarget(name: "ScaleExportTests", dependencies: ["ScaleExport"], resources: [.copy("Golden")]),
         .testTarget(name: "ScaleStyleTests", dependencies: ["ScaleStyle"]),
     ]
 )

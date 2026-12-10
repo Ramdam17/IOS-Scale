@@ -1,6 +1,6 @@
 # Design Stances — IOS Scale
 
-> Normative document. Version 1.1 (2026-07-30).
+> Normative document. Version 1.2 (2026-12-09).
 > Every stance ends with **Violations** — concrete changes that would break it.
 > A pull request that contradicts a stance must propose a stance amendment
 > (new version of this file), not slip the change through.
@@ -93,7 +93,7 @@ Instructions (consignes) describe the manipulation and the judgment asked —
 never a desirable outcome.
 
 **Rationale.** The app's frame is the descriptive/phenomenological tradition
-(Ollagnier-Beldame & Coupé 2019; Coupé & Ollagnier-Beldame 2022). It departs
+(Ollagnier-Beldame & Coupé 2019). It departs
 consciously from the self-expansion framing (Aron & Aron 1986) whose valence
 had leaked into v1. Words like "connected" at one pole and deficit phrasing
 ("minimal connection") at the other impose an interpretation.
@@ -165,6 +165,12 @@ of a feature PR.
 
 ## Changelog
 
+- **1.2 (2026-12-09)** — Stance 4: removed the citation "Coupé &
+  Ollagnier-Beldame 2022" from the rationale. Rationale: the cited article
+  ("Diversity in Intersubjective Representations", Frontiers in Psychology 13,
+  810157) does not exist; its DOI does not resolve at Crossref and no article
+  with that title is indexed. The statement and its violations are unchanged,
+  and the rationale now rests on the 2019 reference alone.
 - **1.1 (2026-07-30)** — Stance 3: added *resolved color scheme* to the
   recorded passation conditions. Rationale: the phase-1 design gate showed that
   light/dark appearance is user-switchable on measurement screens and alters

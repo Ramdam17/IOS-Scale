@@ -61,10 +61,14 @@ That is what the participant saw, and analysts should know it.
 The role-color table for Classic follows. Classic defines no Increase Contrast
 variant, so the same fills are drawn whatever that setting. Both roles carry a
 2-point outline, and the appearance is identical while the participant drags.
+Every outline contrasts with the background and with a card at 3:1 or more,
+the floor for graphical objects in WCAG 2.2 (success criterion 1.4.11). The
+light Other stroke is one step darker than the system grey `#8E8E93`, which
+reaches only 2.99:1 on the light background.
 
 | `style` | `color_scheme` | Self fill | Self stroke | Other fill | Other stroke |
 |---|---|---|---|---|---|
-| `classic` | `light` | `#636366` | `#3A3A3C` | `#AEAEB2` | `#8E8E93` |
+| `classic` | `light` | `#636366` | `#3A3A3C` | `#AEAEB2` | `#8D8D91` |
 | `classic` | `dark` | `#AEAEB2` | `#E5E5EA` | `#636366` | `#8E8E93` |
 
 The rule against shadows applies to the stimulus circles. The slider is part
@@ -267,7 +271,8 @@ There are 69 columns in total: 6 + 4 + 19 + 19 + 21.
   decided on the written millisecond with identifier tie-breaks, and filename
   dates in the device's time zone with the participant code sanitized. The
   Classic role-color table is added, with the unequal salience of the two
-  roles stated, and the slider handle's static shadows are distinguished from
+  roles stated, the light Other stroke darkened to `#8D8D91` so that every
+  outline meets 3:1, and the slider handle's static shadows are distinguished from
   the stimulus circles. The modality documentation is declared part of the
   instrument.
 - 2026-12-09 — Payloads, geometry constants, and the CSV column list defined

@@ -91,6 +91,20 @@ let allStyles: [any MeasurementStyle] = StyleID.allCases.map(\.style)
         }
     }
 
+    /// Every circle outline carries the shape: at least 3:1 against the
+    /// canvas and the card, in both schemes (WCAG 2.2, 1.4.11).
+    @Test func circleOutlinesMeetGraphicalContrast() {
+        for scheme in ResolvedColorScheme.allCases {
+            let t = tokens(scheme)
+            for role in [t.selfCircle, t.otherCircle] {
+                for surface in [t.canvas, t.card] {
+                    let ratio = role.stroke.contrastRatio(with: surface)
+                    #expect(ratio >= 3.0, "\(scheme): \(role.stroke) on \(surface) is \(ratio)")
+                }
+            }
+        }
+    }
+
     /// Classic defines no Increase Contrast variant.
     @Test func contrastSettingDoesNotChangeTokens() {
         for scheme in ResolvedColorScheme.allCases {
@@ -106,7 +120,7 @@ let allStyles: [any MeasurementStyle] = StyleID.allCases.map(\.style)
     /// The role-color table, as read from the design file.
     @Test(arguments: [
         (ResolvedColorScheme.light, CircleRole.selfCircle, "#636366", "#3A3A3C"),
-        (.light, .otherCircle, "#AEAEB2", "#8E8E93"),
+        (.light, .otherCircle, "#AEAEB2", "#8D8D91"),
         (.dark, .selfCircle, "#AEAEB2", "#E5E5EA"),
         (.dark, .otherCircle, "#636366", "#8E8E93"),
     ])

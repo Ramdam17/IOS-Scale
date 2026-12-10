@@ -60,7 +60,10 @@ public struct ClassicStyle: MeasurementStyle {
         selfCircle: CircleAppearance(
             fill: StyleColor(hex: 0x636366), stroke: StyleColor(hex: 0x3A3A3C), strokeWidth: circleStrokeWidth),
         otherCircle: CircleAppearance(
-            fill: StyleColor(hex: 0xAEAEB2), stroke: StyleColor(hex: 0x8E8E93), strokeWidth: circleStrokeWidth),
+            // One step darker than the system grey #8E8E93, which reaches
+            // only 2.99:1 on the canvas; #8D8D91 meets the 3:1 floor for
+            // graphical objects (WCAG 2.2, 1.4.11).
+            fill: StyleColor(hex: 0xAEAEB2), stroke: StyleColor(hex: 0x8D8D91), strokeWidth: circleStrokeWidth),
         slider: slider(track: StyleColor(hex: 0x636366)),
         modalityTints: tints(StyleColor(hex: 0x8E8E93))
     )

@@ -1,0 +1,36 @@
+# Tests the IOSScaleCore package: geometry, modality configurations, store,
+# engine, export and style. The tests run on macOS; the iOS build catches
+# platform-specific breakage.
+name: Core
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Test (macOS)
+        run: swift test --package-path IOSScaleCore
+
+      - name: Build (iOS Simulator)
+        working-directory: IOSScaleCore
+        run: >
+          xcodebuild -scheme IOSScaleCore-Package
+          -destination 'generic/platform=iOS Simulator'
+          build

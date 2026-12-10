@@ -1,0 +1,3 @@
+# Export golden files are compared byte for byte, CRLF records included:
+# git must never convert their line endings.
+IOSScaleCore/Tests/ScaleExportTests/Golden/** -text

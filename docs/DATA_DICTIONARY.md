@@ -41,7 +41,13 @@ gradient, in every state including while the participant drags. Each role
 (Self, Other) keeps a fixed named color per `style` × `color_scheme`
 combination. In Classic, the Self/Other relative luminance inverts between
 light and dark: Self is the darker circle in light mode and the lighter one in
-dark mode. Neither role is visually privileged in any combination. The exact
+dark mode. Both roles share the same shape, outline width and rendering, and
+neither carries a hue. Their salience against the background is not equal:
+the darker circle stands out more on the light canvas and the lighter one on
+the dark canvas, so in Classic the Self circle has the higher contrast with
+the background in both schemes (about 5.5:1 against 2.0:1 in light mode, and
+7.7:1 against 2.8:1 in dark mode). Equal salience would require equal
+luminance, which the inversion rules out. The exact
 role-color table is part of the instrument. If a style defines distinct fills
 for Increase Contrast, the table gains that dimension. The recorded
 `color_scheme`, `increase_contrast` and `invert_colors` identify which
@@ -60,6 +66,10 @@ variant, so the same fills are drawn whatever that setting. Both roles carry a
 |---|---|---|---|---|---|
 | `classic` | `light` | `#636366` | `#3A3A3C` | `#AEAEB2` | `#8E8E93` |
 | `classic` | `dark` | `#AEAEB2` | `#E5E5EA` | `#636366` | `#8E8E93` |
+
+The rule against shadows applies to the stimulus circles. The slider is part
+of the interface: its handle carries two drop shadows that are the same in
+every state and at every position.
 
 ## Per-modality geometry and response payloads (canonical units)
 
@@ -119,7 +129,10 @@ of the instrument and are versioned under `instrument_version`.
 Context values are those in effect at the moment of the save, except
 `start_response` and `reset_behavior`, which describe the start of the trial. A
 change during the trial (rotation, window resize, a setting toggled) is not
-tracked; the recorded values are the final ones.
+tracked; the recorded values are the final ones. The feedback toggles and the
+interface language are researcher settings that the app does not expose
+during a passation, so they are fixed when a passation starts and hold for
+all of its trials.
 
 | Field | Content |
 |---|---|
@@ -129,7 +142,7 @@ tracked; the recorded values are the final ones.
 | `language` | Interface language as a BCP 47 tag (`en`, `fr`). |
 | `start_response` | The configuration displayed at the start of the trial, with the same type as `response`. |
 | `reset_behavior` | How the start was actually set: `default_start`, `keep_position`, or `random_start` (rules below). |
-| `duration_ms` | Time from the moment the trial's start configuration is first displayed to the save, in milliseconds, on a monotonic clock. A reset to the start configuration does not restart it, so the value covers the whole trial. |
+| `duration_ms` | Time from the moment the trial's start configuration is first displayed to the save, in whole milliseconds (truncated), on a monotonic clock. A reset to the start configuration does not restart it, so the value covers the whole trial. |
 | `device_model` | Hardware model identifier. |
 | `orientation` | `portrait` or `landscape`, from the window's aspect ratio (width > height means landscape). |
 | `window_width_pt`, `window_height_pt` | Size of the app window (the scene), in points, not of the stimulus area. |
@@ -186,19 +199,26 @@ records the rule that actually applied.
   keep full precision.
 - **CSV/TSV**: tidy long format (one row per measurement), with the fixed
   column superset below (columns empty when not applicable). Rows are ordered
-  by session `created_at`, then measurement `timestamp`. Escaping follows
+  by session `created_at`, then measurement `timestamp`, compared at the
+  millisecond written in the file, with the identifier as the tie-break when
+  two written values are equal. Sessions in a JSON document follow the same
+  order. Escaping follows
   RFC 4180; TSV applies the same quoting rule with a tab as the separator, so
   a field containing a tab, a quote or a line break is quoted. Numbers are
   written at full precision, as the shortest decimal that reads back to the
-  same double, with no rounding and always a dot as the decimal point.
+  same double, with no rounding and always a dot as the decimal point. Very
+  small or very large magnitudes use exponent notation (`1e-05`), which
+  common CSV readers parse as a number.
   Booleans are `true` or `false`. Records end with CRLF, as RFC 4180
   specifies, and the file is UTF-8 without a byte-order mark.
 - Timestamps, in every format, are ISO 8601 in UTC with milliseconds
-  (`2027-01-15T08:30:05.250Z`); sub-millisecond precision is not kept.
+  (`2027-01-15T08:30:05.250Z`); sub-millisecond precision is truncated, not
+  rounded, with an allowance of one microsecond for binary representation
+  error. A timestamp read from an export and written again is identical.
 - Filename: `ios-scale_{participant|all}_{yyyy-MM-dd_HHmmss}.{ext}`, with the
-  date in the device's time zone. In the participant code, any character
-  other than a letter, a digit, `-` or `_` becomes `-`; an empty code gives
-  `all`.
+  date in the device's time zone. The participant code is first trimmed of
+  leading and trailing white space; then any character other than a Unicode
+  letter, a digit, `-` or `_` becomes `-`. An empty code gives `all`.
 
 Trash policy is format-independent: **all export formats (JSON included)
 exclude trashed sessions.**
@@ -237,6 +257,19 @@ There are 69 columns in total: 6 + 4 + 19 + 19 + 21.
 
 ## Changelog
 
+- 2026-12-09 — Details fixed while the core was implemented (still a draft,
+  no version bump). A reset does not restart `duration_ms`, which is
+  truncated to whole milliseconds. The feedback toggles and the language hold
+  for a whole passation. The export layout is specified: the JSON structure
+  with explicit nulls, CRLF records, UTF-8 without a byte-order mark,
+  timestamps truncated to milliseconds in every format and stable through a
+  read and a write, exponent notation for extreme magnitudes, row order
+  decided on the written millisecond with identifier tie-breaks, and filename
+  dates in the device's time zone with the participant code sanitized. The
+  Classic role-color table is added, with the unequal salience of the two
+  roles stated, and the slider handle's static shadows are distinguished from
+  the stimulus circles. The modality documentation is declared part of the
+  instrument.
 - 2026-12-09 — Payloads, geometry constants, and the CSV column list defined
   for phase 2 (still a draft, under the draft targets). The four modalities left open
   in July are defined: `identification`, `projection` and `attribution` use

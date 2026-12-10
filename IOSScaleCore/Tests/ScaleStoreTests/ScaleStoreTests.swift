@@ -59,11 +59,27 @@ struct RecordingTests {
 
         let other = SessionStamp(participantCode: "P99", deviceName: "x", deviceCustomId: nil)
         let again = try store.record(
-            basic, context: context(for: basic), at: t0.addingTimeInterval(5), in: session, stamp: other)
+            basic, context: context(for: basic), at: t0.addingTimeInterval(5), in: session.id, stamp: other)
         #expect(again === session)
         #expect(try count(SessionModel.self, in: store) == 1)
         #expect(try count(MeasurementModel.self, in: store) == 2)
         #expect(session.participantCode == "P07", "the stamp is fixed at creation")
+    }
+
+    @Test(
+        "A non-finite rendering value is refused, and nothing is written",
+        arguments: [Double.nan, .infinity, -.infinity])
+    func nonFiniteRendering(_ bad: Double) throws {
+        let store = try makeStore()
+        var ctx = context(for: basic)
+        ctx.windowWidthPt = bad
+        #expect {
+            try store.record(basic, context: ctx, at: t0, in: nil, stamp: stamp)
+        } throws: { error in
+            if case .encodingFailed = error as? StoreError { true } else { false }
+        }
+        #expect(try count(MeasurementModel.self, in: store) == 0)
+        #expect(try count(SessionModel.self, in: store) == 0)
     }
 
     @Test("Every record ends with a real save")
@@ -120,6 +136,52 @@ struct RecordingTests {
         stored.payloadData = Data("{\"modality\":\"basic_ios\"}".utf8)
         #expect(throws: StoreError.self) { try stored.response() }
     }
+
+    @Test("A stored response out of its domain is reported as corrupt on read")
+    func outOfDomainOnRead() throws {
+        let store = try makeStore()
+        let session = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        let stored = try #require(session.orderedMeasurements.first)
+        var payload = try #require(JSONSerialization.jsonObject(with: stored.payloadData) as? [String: Any])
+        #expect(payload["d"] != nil)
+        payload["d"] = 9.0
+        stored.payloadData = try JSONSerialization.data(withJSONObject: payload)
+        #expect {
+            try stored.response()
+        } throws: { error in
+            guard case StoreError.corruptRecord(field: "payloadData", _) = error else { return false }
+            return true
+        }
+    }
+
+    @Test("A modality column that disagrees with the payload is reported as corrupt")
+    func modalityMismatchOnRead() throws {
+        let store = try makeStore()
+        let session = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        let stored = try #require(session.orderedMeasurements.first)
+        stored.modalityRaw = ModalityID.overlap.rawValue
+        #expect {
+            try stored.response()
+        } throws: { error in
+            guard case StoreError.corruptRecord(field: "modalityRaw", _) = error else { return false }
+            return true
+        }
+    }
+
+    @Test("A stored position that disagrees with the geometry fails the verified read")
+    func positionMismatchOnRead() throws {
+        let store = try makeStore()
+        let session = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        let stored = try #require(session.orderedMeasurements.first)
+        _ = try stored.verifiedResponse()
+        stored.position = (stored.position ?? 0) + 0.01
+        #expect {
+            try stored.verifiedResponse()
+        } throws: { error in
+            guard case StoreError.corruptRecord(field: "position", _) = error else { return false }
+            return true
+        }
+    }
 }
 
 // MARK: Ordering
@@ -134,7 +196,7 @@ struct OrderingTests {
         var session: SessionModel?
         for offset in offsets {
             session = try store.record(
-                basic, context: context(for: basic), at: t0.addingTimeInterval(offset), in: session, stamp: stamp)
+                basic, context: context(for: basic), at: t0.addingTimeInterval(offset), in: session?.id, stamp: stamp)
         }
         let times = try #require(session).orderedMeasurements.map { $0.timestamp.timeIntervalSince(t0) }
         #expect(times == [10, 20, 30, 40, 50])
@@ -145,7 +207,7 @@ struct OrderingTests {
         let store = try makeStore()
         var session: SessionModel?
         for _ in 0..<6 {
-            session = try store.record(basic, context: context(for: basic), at: t0, in: session, stamp: stamp)
+            session = try store.record(basic, context: context(for: basic), at: t0, in: session?.id, stamp: stamp)
         }
         let ids = try #require(session).orderedMeasurements.map(\.id.uuidString)
         #expect(ids == ids.sorted())
@@ -172,6 +234,70 @@ struct OrderingTests {
     }
 }
 
+// MARK: Saving into a session that changed
+
+@MainActor
+@Suite("Saving into a session that changed")
+struct StaleSessionTests {
+    func save(_ store: SessionStore, into id: UUID?) throws(StoreError) {
+        try store.record(basic, context: context(for: basic), at: t0, in: id, stamp: stamp)
+    }
+
+    @Test("A permanently deleted session is reported, and nothing is written")
+    func deletedSession() throws {
+        let store = try makeStore()
+        let session = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        let id = session.id
+        try store.deletePermanently(session)
+        #expect(throws: StoreError.sessionNotFound(id)) { try save(store, into: id) }
+        #expect(try count(MeasurementModel.self, in: store) == 0)
+        #expect(try count(SessionModel.self, in: store) == 0)
+        #expect(store.context.hasChanges == false)
+    }
+
+    @Test("After clearing the store, the old session is reported, and nothing is written")
+    func clearedSession() throws {
+        let store = try makeStore()
+        let session = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        try store.clearLocalData()
+        // A batch delete would leave this loaded object attached to its
+        // context and still listing its measurement; a per-object delete
+        // detaches it once saved.
+        #expect(session.modelContext == nil, "a loaded object is detached, not left as a ghost")
+        #expect(throws: StoreError.sessionNotFound(session.id)) { try save(store, into: session.id) }
+        #expect(try count(MeasurementModel.self, in: store) == 0)
+    }
+
+    @Test("A session from an earlier container is reported, not related across stores")
+    func sessionFromAnotherContainer() throws {
+        let first = try makeStore()
+        let foreign = try first.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        let second = try makeStore()
+        #expect(throws: StoreError.sessionNotFound(foreign.id)) { try save(second, into: foreign.id) }
+        #expect(try count(MeasurementModel.self, in: second) == 0)
+        #expect(try count(MeasurementModel.self, in: first) == 1)
+    }
+
+    @Test("A trashed session refuses new measurements")
+    func trashedSession() throws {
+        let store = try makeStore()
+        let session = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        try store.moveToTrash(session, at: t0)
+        #expect(throws: StoreError.sessionInTrash(session.id)) { try save(store, into: session.id) }
+        #expect(try count(MeasurementModel.self, in: store) == 1)
+    }
+
+    @Test("A session is found by its identifier, trashed or not")
+    func lookup() throws {
+        let store = try makeStore()
+        let session = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        #expect(try store.session(withID: session.id) === session)
+        try store.moveToTrash(session, at: t0)
+        #expect(try store.session(withID: session.id) === session)
+        #expect(try store.session(withID: UUID()) == nil)
+    }
+}
+
 // MARK: Trash
 
 @MainActor
@@ -182,7 +308,7 @@ struct TrashTests {
         try (0..<3).map { i in
             let at = t0.addingTimeInterval(TimeInterval(i))
             let s = try store.record(basic, context: context(for: basic), at: at, in: nil, stamp: stamp)
-            try store.record(basic, context: context(for: basic), at: at.addingTimeInterval(0.5), in: s, stamp: stamp)
+            try store.record(basic, context: context(for: basic), at: at.addingTimeInterval(0.5), in: s.id, stamp: stamp)
             return s
         }
     }
@@ -254,6 +380,29 @@ struct ClearAndContainerTests {
         #expect(store.context.hasChanges == false)
     }
 
+    @Test("Clear all data wipes the local store first, then erases iCloud")
+    func clearAllDataOrder() async throws {
+        let store = try makeStore()
+        _ = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        let eraser = CloudEraserDouble(probe: { try? count(SessionModel.self, in: store) })
+        try await store.clearAllData(cloud: eraser)
+        #expect(await eraser.calls == 1)
+        #expect(await eraser.sessionsAtErase == 0)
+        #expect(try count(MeasurementModel.self, in: store) == 0)
+    }
+
+    @Test("When iCloud cannot be erased, the local data is gone and the error says so")
+    func clearAllDataCloudFailure() async throws {
+        let store = try makeStore()
+        _ = try store.record(basic, context: context(for: basic), at: t0, in: nil, stamp: stamp)
+        let eraser = CloudEraserDouble(failure: CloudDown())
+        await #expect(throws: ClearAllDataError.cloudFailed(String(describing: CloudDown()))) {
+            try await store.clearAllData(cloud: eraser)
+        }
+        #expect(await eraser.calls == 1)
+        #expect(try count(SessionModel.self, in: store) == 0)
+    }
+
     @Test("Sync is off until an explicit choice")
     func syncDefaultsOff() {
         #expect(SyncMode.defaultMode == .off)
@@ -269,8 +418,22 @@ struct ClearAndContainerTests {
             == String(describing: ModelConfiguration.CloudKitDatabase.none))
         #expect(String(describing: StoreFactory.configuration(sync: .iCloud, inMemory: true).cloudKitDatabase)
             == String(describing: ModelConfiguration.CloudKitDatabase.none))
+        let pinned = ModelConfiguration.CloudKitDatabase.private(StoreFactory.cloudKitContainerIdentifier)
+        #expect(String(describing: pinned) != String(describing: ModelConfiguration.CloudKitDatabase.automatic))
         #expect(String(describing: StoreFactory.configuration(sync: .iCloud).cloudKitDatabase)
-            == String(describing: ModelConfiguration.CloudKitDatabase.automatic))
+            == String(describing: pinned))
+    }
+
+    @Test("The store mirrors to the container declared in the app's entitlements")
+    func containerMatchesEntitlements() throws {
+        let entitlements = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appending(path: "IoS Scale/IoS Scale.entitlements")
+        let plist = try #require(
+            PropertyListSerialization.propertyList(from: Data(contentsOf: entitlements), format: nil) as? [String: Any])
+        let containers = try #require(plist["com.apple.developer.icloud-container-identifiers"] as? [String])
+        #expect(containers.contains(StoreFactory.cloudKitContainerIdentifier))
     }
 
     @Test("The v2 store has its own name, apart from the v1 store")
@@ -282,6 +445,28 @@ struct ClearAndContainerTests {
 // MARK: Support
 
 /// Deterministic generator (SplitMix64) for reproducible random starts.
+struct CloudDown: Error, Sendable {}
+
+/// Records calls to the iCloud erase and, through `probe`, what the local
+/// store held at that moment.
+actor CloudEraserDouble: CloudRecordEraser {
+    private(set) var calls = 0
+    private(set) var sessionsAtErase: Int?
+    let failure: CloudDown?
+    let probe: (@MainActor @Sendable () -> Int?)?
+
+    init(failure: CloudDown? = nil, probe: (@MainActor @Sendable () -> Int?)? = nil) {
+        self.failure = failure
+        self.probe = probe
+    }
+
+    func eraseAllRecords() async throws {
+        calls += 1
+        if let probe { sessionsAtErase = await probe() }
+        if let failure { throw failure }
+    }
+}
+
 struct SplitMix: RandomNumberGenerator {
     var state: UInt64
     init(seed: UInt64) { state = seed }

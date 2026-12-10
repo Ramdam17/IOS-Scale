@@ -117,4 +117,25 @@ import Testing
             try start.settingDistance(1)
         }
     }
+
+    /// The midpoint rule computes centers in floating point. A sweep over
+    /// slider positions and starting midpoints, the axis ends included,
+    /// checks that every result is valid, so a legitimate slider input never
+    /// raises an out-of-domain error by one ulp.
+    @Test func proximitySliderSweepStaysInDomain() throws {
+        let config = ModalityConfig.of(.proximity)
+        let starts = stride(from: -3.0, through: 3.0, by: 0.37).map {
+            ProximityResponse(selfPosition: $0 - 1, otherPosition: $0 + 1)
+        } + [ProximityResponse(selfPosition: -4, otherPosition: -2), ProximityResponse(selfPosition: 2, otherPosition: 4)]
+        for start in starts {
+            var current = Response.proximity(start)
+            for step in 0...1_000 {
+                let position = Double(step) / 1_000
+                current = try config.moving(current, toPosition: position)
+                try config.validate(current)
+                let measured = try #require(try config.position(of: current))
+                #expect(abs(measured - position) < 1e-12)
+            }
+        }
+    }
 }

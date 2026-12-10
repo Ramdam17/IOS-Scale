@@ -78,6 +78,19 @@ let allStyles: [any MeasurementStyle] = StyleID.allCases.map(\.style)
         #expect(dark.selfCircle.fill.relativeLuminance > dark.otherCircle.fill.relativeLuminance)
     }
 
+    /// Data dictionary: the two roles are not equally salient. The Self
+    /// circle has the higher contrast with the canvas in both schemes, with
+    /// the ratios the dictionary quotes.
+    @Test func selfIsTheMoreSalientCircle() {
+        for (scheme, selfRatio, otherRatio) in [(ResolvedColorScheme.light, 5.5, 2.0), (.dark, 7.7, 2.8)] {
+            let t = tokens(scheme)
+            let s = t.selfCircle.fill.contrastRatio(with: t.canvas)
+            let o = t.otherCircle.fill.contrastRatio(with: t.canvas)
+            #expect(s > o)
+            #expect(abs(s - selfRatio) < 0.05 && abs(o - otherRatio) < 0.05, "\(scheme): \(s), \(o)")
+        }
+    }
+
     /// Classic defines no Increase Contrast variant.
     @Test func contrastSettingDoesNotChangeTokens() {
         for scheme in ResolvedColorScheme.allCases {
@@ -127,7 +140,11 @@ let allStyles: [any MeasurementStyle] = StyleID.allCases.map(\.style)
             #expect(slider.trackHeight == 4)
             #expect(slider.handleFill == StylePaint(StyleColor(hex: 0xFFFFFF)))
             #expect(slider.handleWidth == 38 && slider.handleHeight == 24 && slider.handleCornerRadius == 12)
-            #expect(slider.handleShadows.count == 2)
+            let black = StyleColor(hex: 0x000000)
+            #expect(slider.handleShadows == [
+                StyleShadow(color: StylePaint(black, opacity: 0.12), radius: 4, x: 0, y: 0.5),
+                StyleShadow(color: StylePaint(black, opacity: 0.12), radius: 13, x: 0, y: 6),
+            ])
         }
     }
 

@@ -23,22 +23,38 @@ public struct SessionStore {
 
     // MARK: Recording
 
-    /// Saves one measurement. When `session` is nil, the session is created
+    /// Saves one measurement. When `sessionID` is nil, the session is created
     /// now, stamped with `stamp`, so that a session row exists only once it
     /// holds a measurement (no empty sessions in the store or in iCloud).
     ///
-    /// - Returns: the session that holds the measurement, to pass back on the
-    ///   next save of the same passation.
-    /// - Throws: `.invalidResponse` before anything is written, or
-    ///   `.saveFailed` after rolling back; in both cases the store is unchanged.
+    /// The session is named by its identifier and looked up again in this
+    /// store's context on every save, rather than passed as a model object. A
+    /// held model may have been deleted since (clear all data, permanent
+    /// delete, a deletion synced from another device) or may belong to an
+    /// earlier container; relating a measurement to it would either store
+    /// nothing while reporting success, or trap.
+    ///
+    /// - Returns: the session that holds the measurement; pass its `id` back
+    ///   on the next save of the same passation.
+    /// - Throws: `.invalidResponse` before anything is written;
+    ///   `.sessionNotFound` or `.sessionInTrash` when the named session can no
+    ///   longer receive measurements; `.saveFailed` after rolling back. In
+    ///   every case the store is unchanged.
     @discardableResult
     public func record(
         _ response: Response, context measurementContext: MeasurementContext, at timestamp: Date,
-        in session: SessionModel?, stamp: SessionStamp
+        in sessionID: UUID?, stamp: SessionStamp
     ) throws(StoreError) -> SessionModel {
         let measurement = try MeasurementModel.make(response: response, context: measurementContext, at: timestamp)
-        let target = session ?? SessionModel(createdAt: timestamp, stamp: stamp)
-        if session == nil { context.insert(target) }
+        let target: SessionModel
+        if let sessionID {
+            guard let existing = try session(withID: sessionID) else { throw .sessionNotFound(sessionID) }
+            guard existing.deletedAt == nil else { throw .sessionInTrash(sessionID) }
+            target = existing
+        } else {
+            target = SessionModel(createdAt: timestamp, stamp: stamp)
+            context.insert(target)
+        }
         context.insert(measurement)
         measurement.session = target
         try save()
@@ -46,6 +62,18 @@ public struct SessionStore {
     }
 
     // MARK: Reading
+
+    /// The session with this identifier, trashed or not, or nil if none
+    /// exists in the store.
+    public func session(withID id: UUID) throws(StoreError) -> SessionModel? {
+        var descriptor = FetchDescriptor<SessionModel>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        do {
+            return try context.fetch(descriptor).first
+        } catch {
+            throw .fetchFailed(String(describing: error))
+        }
+    }
 
     /// Sessions not in the trash, oldest first.
     public func activeSessions() throws(StoreError) -> [SessionModel] {
@@ -91,15 +119,51 @@ public struct SessionStore {
     /// deletions propagate to iCloud through the mirroring container; with
     /// sync off, records already in iCloud are erased separately by
     /// `CloudRecordEraser`.
+    ///
+    /// Records are fetched and deleted one by one rather than with the batch
+    /// `delete(model:)`. A batch delete leaves model objects already loaded in
+    /// memory attached to their context and still listing their
+    /// relationships, while a per-object delete detaches them once saved
+    /// (`modelContext` becomes nil), so no view or engine keeps working on a
+    /// ghost. A per-object delete is also a pending change, rolled back with
+    /// the rest if the save fails.
     public func clearLocalData() throws(StoreError) {
+        let measurements: [MeasurementModel]
+        let sessions: [SessionModel]
         do {
-            try context.delete(model: MeasurementModel.self)
-            try context.delete(model: SessionModel.self)
+            measurements = try context.fetch(FetchDescriptor<MeasurementModel>())
+            sessions = try context.fetch(FetchDescriptor<SessionModel>())
         } catch {
-            context.rollback()
-            throw .saveFailed(String(describing: error))
+            throw .fetchFailed(String(describing: error))
         }
+        for measurement in measurements { context.delete(measurement) }
+        for session in sessions { context.delete(session) }
         try save()
+    }
+
+    /// "Clear all data": erases every local record, then the app's records in
+    /// iCloud, whatever the sync mode.
+    ///
+    /// The local wipe runs first. With sync on, its deletions are already
+    /// mirrored, and nothing local remains that the mirroring could upload
+    /// again after the zone is gone. The iCloud erase always runs, because
+    /// records may have reached iCloud while sync was on earlier.
+    ///
+    /// - Throws: `ClearAllDataError.localFailed` if the local wipe fails, in
+    ///   which case nothing was erased anywhere; `ClearAllDataError.cloudFailed`
+    ///   if the local data is gone but iCloud could not be erased, so the app
+    ///   can say so and offer a retry.
+    public func clearAllData(cloud eraser: some CloudRecordEraser) async throws(ClearAllDataError) {
+        do {
+            try clearLocalData()
+        } catch {
+            throw .localFailed(error)
+        }
+        do {
+            try await eraser.eraseAllRecords()
+        } catch {
+            throw .cloudFailed(String(describing: error))
+        }
     }
 
     // MARK: Private

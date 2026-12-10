@@ -12,8 +12,10 @@ func uuid(_ n: Int) -> UUID {
     UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", n))!
 }
 
+/// Reads a fixture timestamp the way the export reads one, so that fixtures
+/// sit on the same millisecond grid as decoded files.
 func utc(_ s: String) -> Date {
-    try! Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt).parse(s)
+    try! ExportDate.decode(s, codingPath: [])
 }
 
 /// The seven boolean context fields take values from three variants. Each
@@ -334,6 +336,53 @@ struct FilenameTests {
     }
 }
 
+// MARK: Timestamps
+
+@Suite("Timestamps")
+struct TimestampTests {
+    @Test(
+        "A written timestamp reads back and prints as itself",
+        arguments: [
+            "2027-01-15T08:30:00.000Z", "2027-01-15T08:30:00.001Z", "2027-01-15T08:30:00.002Z",
+            "2027-01-15T08:30:00.999Z", "2027-12-31T23:59:59.999Z", "2027-01-15T08:30:05.250Z",
+            "1969-12-31T23:59:59.999Z", "2001-01-01T00:00:00.001Z",
+        ])
+    func stringRoundTrip(_ text: String) throws {
+        #expect(ExportDate.string(try ExportDate.decode(text, codingPath: [])) == text)
+    }
+
+    @Test("Any instant prints as its truncated millisecond, stable through a read and a write")
+    func sweep() throws {
+        var rng = SystemRandomNumberGenerator()
+        for _ in 0..<20_000 {
+            // Dates between 2020 and 2040, at sub-millisecond resolution.
+            let date = Date(timeIntervalSince1970: Double.random(in: 1_577_836_800...2_208_988_800, using: &rng))
+            let text = ExportDate.string(date)
+            let back = try ExportDate.decode(text, codingPath: [])
+            #expect(ExportDate.string(back) == text)
+            // Truncation: the printed instant is never later than the date,
+            // except within the one microsecond allowance (plus the binary
+            // error of the subtraction itself).
+            let lag = date.timeIntervalSince(back)
+            #expect(lag > -1.5e-6 && lag < 1e-3, "truncation, not rounding: \(text)")
+        }
+    }
+
+    @Test("Rows that print the same millisecond are ordered by identifier")
+    func orderOnPrintedMillisecond() throws {
+        let base = utc("2027-01-15T08:30:00.000Z")
+        // Measurement 9 is 0.4 ms earlier than measurement 8, but both print
+        // as .000; the file order must follow the identifiers it shows.
+        var session = fixture[0]
+        var a = session.measurements[0], b = session.measurements[0]
+        a.id = uuid(9); a.timestamp = base
+        b.id = uuid(8); b.timestamp = base.addingTimeInterval(0.0004)
+        session.measurements = [a, b]
+        let ids = Exporter.ordered([session])[0].measurements.map(\.id)
+        #expect(ids == [uuid(8), uuid(9)])
+    }
+}
+
 // MARK: JSON
 
 @Suite("JSON")
@@ -387,5 +436,20 @@ struct StoreSnapshotTests {
         #expect(copied.context == m.context)
         #expect(copied.position == m.position)
         #expect(copied.timestamp == m.timestamp)
+    }
+
+    @Test("A stored position that disagrees with its geometry stops the export")
+    func damagedPositionStopsExport() throws {
+        let store = SessionStore(container: try StoreFactory.makeContainer(sync: .off, inMemory: true))
+        let stamp = SessionStamp(participantCode: "P07", deviceName: "iPad", deviceCustomId: nil)
+        let m = fixture[0].measurements[1]
+        let session = try store.record(m.response, context: m.context, at: m.timestamp, in: nil, stamp: stamp)
+        try #require(session.orderedMeasurements.first).position = 0.123
+        #expect {
+            try store.exportSnapshots()
+        } throws: { error in
+            guard case StoreError.corruptRecord(field: "position", _) = error else { return false }
+            return true
+        }
     }
 }

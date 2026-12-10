@@ -78,13 +78,45 @@ public final class MeasurementModel {
     /// The modality, or nil if the stored raw value is unknown to this build.
     public var modality: ModalityID? { ModalityID(rawValue: modalityRaw) }
 
-    /// The stored response, decoded.
+    /// The stored response, decoded and checked again against the
+    /// instrument: its modality must match `modalityRaw` and its values must
+    /// lie in their domains. A row damaged on disk or by a sync merge throws
+    /// instead of reaching an export.
     public func response() throws(StoreError) -> Response {
+        let response: Response
         do {
-            return try JSONDecoder().decode(Response.self, from: payloadData)
+            response = try JSONDecoder().decode(Response.self, from: payloadData)
         } catch {
             throw .corruptRecord(field: "payloadData", detail: String(describing: error))
         }
+        guard response.modality.rawValue == modalityRaw else {
+            throw .corruptRecord(
+                field: "modalityRaw", detail: "\(modalityRaw) does not match payload \(response.modality.rawValue)")
+        }
+        do {
+            try ModalityConfig.of(response.modality).validate(response)
+        } catch {
+            throw .corruptRecord(field: "payloadData", detail: String(describing: error))
+        }
+        return response
+    }
+
+    /// The stored response, after checking that the stored `position` is the
+    /// one its geometry gives. Exports read measurements through this.
+    public func verifiedResponse() throws(StoreError) -> Response {
+        let response = try response()
+        let expected: Double?
+        do {
+            expected = try ModalityConfig.of(response.modality).position(of: response)
+        } catch {
+            throw .corruptRecord(field: "payloadData", detail: String(describing: error))
+        }
+        guard expected == position else {
+            throw .corruptRecord(
+                field: "position",
+                detail: "stored \(position.map(String.init(describing:)) ?? "nil"), geometry gives \(expected.map(String.init(describing:)) ?? "nil")")
+        }
+        return response
     }
 
     /// The stored passation context, decoded.

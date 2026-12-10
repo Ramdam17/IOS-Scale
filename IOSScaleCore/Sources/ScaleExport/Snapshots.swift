@@ -126,13 +126,14 @@ public struct MeasurementSnapshot: Sendable, Equatable, Codable {
 
 extension SessionSnapshot {
     /// Copies a stored session, decoding every measurement. A record that
-    /// cannot be decoded throws: an export never skips data silently.
+    /// cannot be decoded, or whose position disagrees with its geometry,
+    /// throws: an export never skips or passes on damaged data silently.
     @MainActor
     public init(_ model: SessionModel) throws(StoreError) {
         var measurements: [MeasurementSnapshot] = []
         for m in model.orderedMeasurements {
             measurements.append(MeasurementSnapshot(
-                id: m.id, timestamp: m.timestamp, response: try m.response(),
+                id: m.id, timestamp: m.timestamp, response: try m.verifiedResponse(),
                 position: m.position, context: try m.context()))
         }
         self.init(
@@ -155,16 +156,48 @@ extension SessionStore {
 
 /// Timestamps in every format: ISO 8601, UTC, milliseconds
 /// (`2027-01-15T08:30:00.250Z`). Sub-millisecond precision is not kept.
+///
+/// A `Date` is a binary floating-point count of seconds, so a millisecond
+/// value such as `.001` is held as `.000999…` or `.001000…`. Formatting the
+/// `Date` directly truncates the first to `.000`, and a parsed timestamp
+/// then fails to print back as itself. The export therefore goes through an
+/// integer count of milliseconds: truncated on the way out, with a one
+/// microsecond allowance for the representation error, and rounded to the
+/// nearest millisecond on the way in. A timestamp read from an export prints
+/// back identically.
 enum ExportDate {
-    static let style = Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)
+    /// Absorbs binary representation error (a few hundred nanoseconds at
+    /// present-day dates), far below the millisecond the export keeps.
+    static let representationAllowance = 1e-3  // milliseconds
 
-    static func string(_ date: Date) -> String { date.formatted(style) }
+    private static let wholeSeconds = Date.ISO8601FormatStyle(timeZone: .gmt)
+    private static let parser = Date.ISO8601FormatStyle(includingFractionalSeconds: true, timeZone: .gmt)
+
+    /// Milliseconds since 1970, truncated: the instant the export writes.
+    static func milliseconds(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1_000 + representationAllowance).rounded(.down))
+    }
+
+    static func string(_ date: Date) -> String {
+        let ms = milliseconds(date)
+        let (seconds, fraction) = ms.quotientAndRemainder(dividingBy: 1_000)
+        // Floor division, so that instants before 1970 keep a positive fraction.
+        let (s, f) = fraction < 0 ? (seconds - 1, fraction + 1_000) : (seconds, fraction)
+        // A whole number of seconds is exact in binary, so this formatting
+        // cannot drift; the milliseconds are appended as integer digits.
+        var text = Date(timeIntervalSince1970: TimeInterval(s)).formatted(wholeSeconds)
+        text.removeLast()  // the trailing "Z"
+        return text + "." + String(repeating: "0", count: f < 10 ? 2 : f < 100 ? 1 : 0) + String(f) + "Z"
+    }
 
     static func decode(_ string: String, codingPath: [any CodingKey]) throws -> Date {
+        let parsed: Date
         do {
-            return try style.parse(string)
+            parsed = try parser.parse(string)
         } catch {
             throw DecodingError.dataCorrupted(.init(codingPath: codingPath, debugDescription: "not an ISO 8601 timestamp: \(string)"))
         }
+        let ms = (parsed.timeIntervalSince1970 * 1_000).rounded()
+        return Date(timeIntervalSince1970: ms / 1_000)
     }
 }

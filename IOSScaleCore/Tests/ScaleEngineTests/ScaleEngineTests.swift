@@ -31,10 +31,10 @@ final class FlakyRecorder: MeasurementRecorder {
     init(store: SessionStore) { self.store = store }
     func record(
         _ response: Response, context: MeasurementContext, at timestamp: Date,
-        in session: SessionModel?, stamp: SessionStamp
+        in sessionID: UUID?, stamp: SessionStamp
     ) throws(StoreError) -> SessionModel {
         if failing { throw .saveFailed("disk full") }
-        return try store.record(response, context: context, at: timestamp, in: session, stamp: stamp)
+        return try store.record(response, context: context, at: timestamp, in: sessionID, stamp: stamp)
     }
 }
 
@@ -108,7 +108,7 @@ struct SaveResetTests {
         #expect(f.engine.startResponse == basic(2))
         #expect(f.engine.appliedStartRule == .defaultStart)
         #expect(f.engine.hasUnsavedChanges == false)
-        #expect(f.engine.session == nil)
+        #expect(f.engine.sessionID == nil)
         #expect(try f.sessionCount() == 0)
     }
 
@@ -154,7 +154,7 @@ struct SaveResetTests {
         #expect(stored.count == 1)
         #expect(try stored[0].response() == basic(1))
         #expect(try f.sessionCount() == 1)
-        #expect(f.engine.session != nil)
+        #expect(f.engine.sessionID != nil)
         #expect(f.engine.savedCount == 1)
         #expect(f.engine.response == basic(2), "default start for the next trial")
         #expect(f.engine.hasUnsavedChanges == false)
@@ -185,7 +185,8 @@ struct SaveResetTests {
         f.setDate(later)
         try f.engine.save()
         #expect(try f.measurements()[0].timestamp == later)
-        #expect(f.engine.session?.createdAt == later)
+        let id = try #require(f.engine.sessionID)
+        #expect(try f.store.session(withID: id)?.createdAt == later)
     }
 }
 
@@ -274,6 +275,20 @@ struct ExitTests {
         #expect(f.engine.exitSheet == .confirmEnd)
     }
 
+    @Test("While the exit sheet is shown, the configuration is frozen")
+    func sheetFreezesEdits() throws {
+        let f = try Fixture()
+        try f.engine.requestExit()
+        #expect(f.engine.exitSheet == .confirmEnd)
+        #expect(throws: EngineError.exitPending) { try f.engine.update(to: basic(1)) }
+        #expect(throws: EngineError.exitPending) { try f.engine.setPosition(0.5) }
+        #expect(throws: EngineError.exitPending) { try f.engine.reset() }
+        #expect(f.engine.hasUnsavedChanges == false, "the confirm-end offer is still true")
+        try f.engine.choose(.cancel)
+        try f.engine.update(to: basic(1))
+        #expect(f.engine.response == basic(1))
+    }
+
     @Test("An ended session refuses every operation")
     func endedRefuses() throws {
         let f = try Fixture()
@@ -300,7 +315,7 @@ struct FailedSaveTests {
         #expect(f.engine.response == basic(1))
         #expect(f.engine.hasUnsavedChanges)
         #expect(f.engine.savedCount == 0)
-        #expect(f.engine.session == nil)
+        #expect(f.engine.sessionID == nil)
         #expect(f.events.isEmpty, "no celebration for a save that did not happen")
 
         f.recorder.failing = false
@@ -319,6 +334,20 @@ struct FailedSaveTests {
         #expect(f.engine.exitSheet == .unsavedChanges)
         #expect(f.engine.isEnded == false)
         #expect(f.engine.response == basic(1))
+    }
+
+    @Test("A session deleted during the passation is reported, never written into")
+    func sessionDeletedMeanwhile() throws {
+        let f = try Fixture()
+        try f.engine.save()
+        let id = try #require(f.engine.sessionID)
+        try f.store.clearLocalData()
+        try f.engine.update(to: basic(1))
+        #expect(throws: EngineError.store(.sessionNotFound(id))) { try f.engine.save() }
+        #expect(f.engine.response == basic(1))
+        #expect(f.engine.savedCount == 1)
+        #expect(try f.measurements().isEmpty)
+        #expect(try f.sessionCount() == 0)
     }
 }
 
@@ -387,6 +416,22 @@ struct ContextTests {
         try f.engine.save()
         let durations = try f.measurements().map { try $0.context().durationMs }
         #expect(durations == [4_250, 1_000, 3_000])
+    }
+
+    @Test("The first trial counts from its reported first display, reported once")
+    func durationFromDisplay() throws {
+        let f = try Fixture()
+        f.timer.advance(.seconds(30))  // instructions screen, not part of the trial
+        f.engine.trialDisplayed()
+        f.timer.advance(.seconds(2))
+        f.engine.trialDisplayed()  // the view reappears: no restart
+        f.timer.advance(.seconds(1))
+        try f.engine.save()
+        f.timer.advance(.milliseconds(1_500))
+        f.setDate(t0.addingTimeInterval(1))  // keeps the two rows in order
+        try f.engine.save()
+        let durations = try f.measurements().map { try $0.context().durationMs }
+        #expect(durations == [3_000, 1_500])
     }
 
     @Test("Rendering conditions are sampled at the save")

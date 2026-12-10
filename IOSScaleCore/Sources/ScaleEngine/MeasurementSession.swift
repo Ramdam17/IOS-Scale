@@ -55,14 +55,19 @@ public final class MeasurementSession {
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private var generator: AnyGenerator
 
-    /// The store session, nil until the first successful save.
-    @ObservationIgnored public private(set) var session: SessionModel?
+    /// Identifier of the store session, nil until the first successful save.
+    /// Only the identifier is kept: the store looks the session up again on
+    /// each save, so a session deleted meanwhile is reported, never written
+    /// into.
+    @ObservationIgnored public private(set) var sessionID: UUID?
     /// Response at the last save or reset; the reference for unsaved changes.
     @ObservationIgnored private var baseline: Response
     /// The response saved last in this session, for `keep_position`.
     @ObservationIgnored private var lastSaved: Response?
     /// When the current trial's start configuration was first displayed.
     @ObservationIgnored private var trialStartedAt: Duration
+    /// True once the UI reported the current trial's first display.
+    @ObservationIgnored private var trialDisplayReported = false
 
     private static let log = Logger(subsystem: "com.remyramadour.IoS-Scale", category: "engine")
 
@@ -92,12 +97,29 @@ public final class MeasurementSession {
         self.trialStartedAt = timer.elapsed()
     }
 
+    // MARK: Display
+
+    /// Reports that the current trial's start configuration is now on
+    /// screen. The trial's duration counts from this moment.
+    ///
+    /// Until it is called, a trial counts from the moment the engine prepared
+    /// it (creation, or the save that ended the previous trial). The UI calls
+    /// it when the measurement screen first appears, so that time spent on
+    /// screens before it is not counted; later calls in the same trial do
+    /// nothing, so a view reappearing does not restart the duration.
+    public func trialDisplayed() {
+        guard !isEnded, !trialDisplayReported else { return }
+        trialDisplayReported = true
+        trialStartedAt = timer.elapsed()
+    }
+
     // MARK: Manipulation
 
     /// Shows a new configuration, after checking it against the modality.
     /// An invalid configuration throws and changes nothing (never a clamp).
     public func update(to newResponse: Response) throws(EngineError) {
         guard !isEnded else { throw .sessionEnded }
+        guard exitSheet == nil else { throw .exitPending }
         do { try config.validate(newResponse) } catch { throw .invalid(error) }
         response = newResponse
         hasUnsavedChanges = newResponse != baseline
@@ -107,6 +129,7 @@ public final class MeasurementSession {
     /// other degrees of freedom of the current configuration.
     public func setPosition(_ position: Double) throws(EngineError) {
         guard !isEnded else { throw .sessionEnded }
+        guard exitSheet == nil else { throw .exitPending }
         let moved: Response
         do { moved = try config.moving(response, toPosition: position) } catch { throw .invalid(error) }
         try update(to: moved)
@@ -116,6 +139,7 @@ public final class MeasurementSession {
     /// duration keeps counting from the first display of that configuration.
     public func reset() throws(EngineError) {
         guard !isEnded else { throw .sessionEnded }
+        guard exitSheet == nil else { throw .exitPending }
         response = startResponse
         baseline = startResponse
         hasUnsavedChanges = false
@@ -137,8 +161,9 @@ public final class MeasurementSession {
             durationMs: (timer.elapsed() - trialStartedAt).wholeMilliseconds,
             rendering: rendering.currentConditions(), appVersion: settings.appVersion)
         do {
-            session = try recorder.record(
-                response, context: context, at: timestamp, in: session, stamp: settings.stamp)
+            sessionID = try recorder.record(
+                response, context: context, at: timestamp, in: sessionID, stamp: settings.stamp
+            ).id
         } catch {
             Self.log.error("Save failed for \(self.config.id.rawValue, privacy: .public): \(String(describing: error), privacy: .public)")
             throw .store(error)
@@ -199,6 +224,7 @@ public final class MeasurementSession {
         baseline = start
         hasUnsavedChanges = false
         trialStartedAt = timer.elapsed()
+        trialDisplayReported = false
     }
 
     /// The start of a trial and the rule that actually applied

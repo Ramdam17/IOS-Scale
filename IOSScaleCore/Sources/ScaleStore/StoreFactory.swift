@@ -24,13 +24,19 @@ public enum StoreFactory {
     /// not migrated: v2 starts from a fresh store in the same app container.
     public static let storeName = "IOSScale-v2"
 
+    /// The iCloud container the store mirrors to, as declared in the app's
+    /// entitlements. Named explicitly rather than left to `.automatic`, so
+    /// that the mirroring and `CloudKitZoneEraser` always address the same
+    /// container.
+    public static let cloudKitContainerIdentifier = "iCloud.com.remyramadour.iosscale"
+
     /// The configuration for a sync mode. An in-memory store never syncs.
     public static func configuration(sync: SyncMode, inMemory: Bool = false) -> ModelConfiguration {
         ModelConfiguration(
             storeName,
             schema: schema,
             isStoredInMemoryOnly: inMemory,
-            cloudKitDatabase: (sync == .iCloud && !inMemory) ? .automatic : .none)
+            cloudKitDatabase: (sync == .iCloud && !inMemory) ? .private(cloudKitContainerIdentifier) : .none)
     }
 
     /// Creates the container. Throws instead of crashing, so the app can

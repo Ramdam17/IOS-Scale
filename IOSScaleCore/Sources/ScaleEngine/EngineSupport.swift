@@ -58,6 +58,9 @@ public enum EngineError: Error, Equatable, Sendable {
     case choiceNotOffered(ExitChoice)
     /// The session has already ended.
     case sessionEnded
+    /// The exit sheet is presented: the configuration is frozen until a
+    /// choice is made, so the sheet's offer stays true to the state.
+    case exitPending
 }
 
 // MARK: Injected dependencies
@@ -68,7 +71,7 @@ public enum EngineError: Error, Equatable, Sendable {
 public protocol MeasurementRecorder {
     func record(
         _ response: Response, context: MeasurementContext, at timestamp: Date,
-        in session: SessionModel?, stamp: SessionStamp
+        in sessionID: UUID?, stamp: SessionStamp
     ) throws(StoreError) -> SessionModel
 }
 

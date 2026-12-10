@@ -141,17 +141,21 @@ public enum Exporter {
         ordered(sessions).flatMap { session in session.measurements.map { (session, $0) } }
     }
 
-    /// Active sessions, sorted, each with its measurements sorted.
+    /// Active sessions, sorted, each with its measurements sorted. Order is
+    /// decided on the millisecond the file shows, so rows that print the
+    /// same timestamp are ordered by identifier, as the reader can check.
     static func ordered(_ sessions: [SessionSnapshot]) -> [SessionSnapshot] {
         sessions
             .filter { $0.deletedAt == nil }
             .sorted { a, b in
-                a.createdAt != b.createdAt ? a.createdAt < b.createdAt : a.id.uuidString < b.id.uuidString
+                let (ta, tb) = (ExportDate.milliseconds(a.createdAt), ExportDate.milliseconds(b.createdAt))
+                return ta != tb ? ta < tb : a.id.uuidString < b.id.uuidString
             }
             .map { session in
                 var s = session
                 s.measurements.sort { a, b in
-                    a.timestamp != b.timestamp ? a.timestamp < b.timestamp : a.id.uuidString < b.id.uuidString
+                    let (ta, tb) = (ExportDate.milliseconds(a.timestamp), ExportDate.milliseconds(b.timestamp))
+                    return ta != tb ? ta < tb : a.id.uuidString < b.id.uuidString
                 }
                 return s
             }

@@ -52,6 +52,15 @@ modality (below). In `advanced_ios`, this means that when the circles are
 concentric (or nearly so) with `r_self` < `r_other`, Other hides Self entirely.
 That is what the participant saw, and analysts should know it.
 
+The role-color table for Classic follows. Classic defines no Increase Contrast
+variant, so the same fills are drawn whatever that setting. Both roles carry a
+2-point outline, and the appearance is identical while the participant drags.
+
+| `style` | `color_scheme` | Self fill | Self stroke | Other fill | Other stroke |
+|---|---|---|---|---|---|
+| `classic` | `light` | `#636366` | `#3A3A3C` | `#AEAEB2` | `#8E8E93` |
+| `classic` | `dark` | `#AEAEB2` | `#E5E5EA` | `#636366` | `#8E8E93` |
+
 ## Per-modality geometry and response payloads (canonical units)
 
 | Modality | Payload fields | Domain | `position` | Poles of `position` (0 ↔ 1) |

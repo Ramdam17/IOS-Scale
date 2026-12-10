@@ -1,6 +1,6 @@
 # Design Stances — IOS Scale
 
-> Normative document. Version 1.2 (2026-12-09).
+> Normative document. Version 1.3 (2026-12-09).
 > Every stance ends with **Violations** — concrete changes that would break it.
 > A pull request that contradicts a stance must propose a stance amendment
 > (new version of this file), not slip the change through.
@@ -78,9 +78,11 @@ the data, they are confounds in the researcher's memory.
 
 **Consequences.** Each measurement records: active style, resolved color
 scheme (light/dark — the value in effect, not the "System" setting), the three
-feedback toggles, language, start value + reset behavior, measurement duration,
-device model, orientation, window size, points-per-unit, `app_version`,
-`schema_version`, `instrument_version`.
+feedback toggles, language, the full start configuration + reset behavior,
+measurement duration, device model, orientation, window size, points-per-unit,
+the device accessibility settings that can alter the rendering (increased
+contrast, reduced transparency, text size, bold text, color inversion),
+`app_version`, `schema_version`, `instrument_version`.
 
 **Violations.** Adding a visible feedback element without adding it to the
 measurement context; changing a default (e.g. reset behavior) without a
@@ -114,9 +116,11 @@ that names closeness as the thing being adjusted.
 
 ## Stance 5 — Rendering conventions are explicit per instrument version
 
-**Statement.** Fixed-diameter circles; full separated→concentric manipulable
-domain; geometry constants (e.g. `D_max`) are per-modality constants versioned
-under `instrument_version`. No comparability claim with other IOS
+**Statement.** Fixed-diameter circles; each modality offers the full
+manipulable domain defined for it, never a screen-dependent subset (for
+distance modalities, typically separated→concentric); geometry constants
+(e.g. `D_max`) are per-modality constants versioned under
+`instrument_version`. No comparability claim with other IOS
 implementations without offline recomputation from stored geometry.
 
 **Rationale.** Constant-total-area rendering (Aron's feature) is theoretically
@@ -165,6 +169,21 @@ of a feature PR.
 
 ## Changelog
 
+- **1.3 (2026-12-09)** — Stance 3: the recorded start is the full start
+  configuration rather than a single start value, and the device
+  accessibility settings that can alter the rendering (increased contrast,
+  reduced transparency, text size, bold text, color inversion) join the
+  recorded conditions. Rationale: a single number cannot describe the start of
+  a response with several degrees of freedom, and these settings change what
+  the participant sees; color inversion, for instance, swaps the Self/Other
+  luminance relationship, the same reason that made `color_scheme` a recorded
+  condition in 1.1. Stance 5: the manipulable domain is the full domain
+  defined per modality, instead of separated→concentric for every modality.
+  Rationale: Overlap measures overlap only (tangent→concentric), Proximity
+  forbids overlap (maximal separation→contact), and Observation has no
+  circle-to-circle domain; what the stance protects is that the domain never
+  depends on the screen. Companion change: `docs/DATA_DICTIONARY.md` (still
+  DRAFT).
 - **1.2 (2026-12-09)** — Stance 4: removed the citation "Coupé &
   Ollagnier-Beldame 2022" from the rationale. Rationale: the cited article
   ("Diversity in Intersubjective Representations", Frontiers in Psychology 13,
